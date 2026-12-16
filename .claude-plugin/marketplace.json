@@ -1,6 +1,6 @@
 {
   "name": "loop-engineering",
-  "description": "Loop Engineering: persistent, tiered context for AI coding agents",
+  "description": "Loop Engineering: persistent project memory for AI coding agents",
   "owner": {
     "name": "Rehaan Sharma",
     "url": "https://github.com/rehaan299"
@@ -9,7 +9,7 @@
     {
       "name": "loop-engineering",
       "source": "./",
-      "description": "Read the codebase once, boot every session from one small file, pull the rest by ID. Adds /loop-engineering commands and a SessionStart hook that reloads BOOT.md after startup, /clear, and compaction."
+      "description": "Read the codebase once, boot every session from one small file, pull the rest by ID. Standing orders survive compaction, evidence backs every claim, and a memory quiz proves it works. Plain phrases: 'start the session', 'where are we?', 'end the session'."
     }
   ]
 }

@@ -764,7 +764,7 @@ class TestRepo(unittest.TestCase):
     def test_no_em_dashes_anywhere_we_write(self):
         for p in list(ROOT.glob("*.md")) + list((ROOT / "skills").rglob("*")) + list((ROOT / "commands").glob("*.md")) + [ROOT / "install.sh"]:
             if p.is_file() and p.suffix in (".md", ".py", ".json", ".sh"):
-                self.assertNotIn("—", p.read_text(encoding="utf-8"), p.name)
+                self.assertNotIn(chr(0x2014), p.read_text(encoding="utf-8"), p.name)
 
     def test_hooks_file_wires_every_event(self):
         hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]

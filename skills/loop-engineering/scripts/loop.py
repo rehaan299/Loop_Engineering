@@ -1276,7 +1276,8 @@ def run_checks(root: Path) -> tuple[list[str], list[str], dict]:
     # The lesson ladder: a fixed trap has to say what stops it coming back (paper 30, "the fix lived in a session").
     for t in (i for i in items.values() if i["prefix"] == "TRAP"):
         if "FIXED" in status_of(t) and not t["fields"].get("prevented by", "").strip():
-            errors.append(f"{t['id']} is FIXED but has no 'Prevented by:' line, so it can come back")
+            # Before migrating, this is advice. After, it's a rule.
+            (errors if v5 else warnings).append(f"{t['id']} is FIXED but has no 'Prevented by:' line, so it can come back")
     # Audit findings get closed with evidence, not with a shrug.
     for a in (i for i in items.values() if i["prefix"] == "A"):
         st = status_of(a)

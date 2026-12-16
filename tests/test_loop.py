@@ -258,6 +258,14 @@ class TestCheck(LoopTestCase):
         self.assertTrue(any("D-404" in e and "Loop-Refs" in e for e in errors), errors)
         self.assertFalse(any("T-001" in e and "Loop-Refs" in e for e in errors), errors)
 
+    def test_v5_rules_are_only_warnings_before_migrating(self):
+        self.fill_minimal()
+        self.run_cli("retire", "TRAP-001")
+        self.set_state(loop_version="4.0")
+        errors, warnings, _ = loop.run_checks(self.root)
+        self.assertFalse(any("TRAP-001" in e for e in errors), errors)
+        self.assertTrue(any("TRAP-001 is FIXED" in w for w in warnings), warnings)
+
     def test_v4_install_is_told_to_migrate(self):
         self.fill_minimal()
         self.set_state(loop_version="4.0")

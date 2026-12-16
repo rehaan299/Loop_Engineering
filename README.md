@@ -11,12 +11,12 @@
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-22c55e?style=flat-square">
 </p>
 
-<h3 align="center">Your AI coding agent reads the codebase once, then never forgets it.</h3>
+<h3 align="center">Not another prompt file. A memory for your AI coding agent that's enforced by code.</h3>
 
 <p align="center">
-  Every session starts from one small file. Instructions survive compaction.<br>
-  Every claim comes with evidence. A quiz proves the memory still works.<br>
-  And you control all of it in plain English.
+  Most agent harnesses are more English telling the agent to follow more English.<br>
+  Loop Engineering checks, measures and proves. The agent reads your codebase once,<br>
+  boots every session from one small file, and never quietly forgets what you told it.
 </p>
 
 <p align="center">
@@ -30,21 +30,35 @@
 
 ---
 
-## ⟳ In one minute
+## ⟳ Prompts ask. Code makes sure.
 
-AI coding agents forget everything between sessions. Every new chat starts from zero, and in the middle of a long chat the tool quietly squashes the conversation into a summary that drops things, usually your instructions. So the agent re-reads your code (slow and expensive) or guesses (risky).
+Every AI coding tool hits the same wall. The agent forgets everything between sessions, and when a long chat gets compacted, the summary quietly drops your instructions. The usual fix is to write a longer instructions file and hope the agent follows it. It doesn't, not reliably. Agents skip steps, rewrite their own notes until the detail is gone, and report "all tests pass" whether they ran or not.
 
-**Loop Engineering fixes that.** On the first day, the agent reads your project properly and writes what it learned into a few small, organised notes in `docs/loop/`. From then on, every session starts from a single short file, `BOOT.md`, and looks up everything else by ID only when it needs it.
+**You can't vibe-code a harness.** So Loop Engineering doesn't ask nicely. It enforces:
 
-Version 5 adds the part that was missing everywhere else: **the memory looks after itself, and proves it works.**
+| Most harnesses *ask* the agent to... | Loop Engineering *makes sure*, in code |
+|---|---|
+| "Keep your notes short" | A script rebuilds the boot file and **trims it to a hard 8,000-character budget**. It can't bloat. |
+| "Remember my instructions" | Before every compaction, orders are carried into the summary. Afterwards, the summary is **checked**, and anything dropped is **restored**. |
+| "Make sure the tests pass" | `loop verify` writes an **evidence file** with the commit, exit codes and output. The agent **can't edit it**. |
+| "Don't make that mistake again" | A fixed bug must name **what prevents it**: an order, a test or a check. If it doesn't, **the check fails**. |
+| "Use what's important" | Every item has a **stable ID** and a **helpful/harmful score**. A ranking formula decides what makes the boot file, not the agent's mood. |
+| "Find the right context" | **Exact lookup by ID**, not similarity search. One search, the right entry, and broken references fail the check. |
+| "Trust me, the memory works" | A **memory quiz**: a fresh agent answers from the memory alone, and the score is tracked so you can see if it rots. |
+
+The agent still does the thinking. Loop handles the bookkeeping, the limits and the proof, so nothing depends on the agent promising to behave.
+
+**And you drive it in plain English:** "start the session", "where are we?", "remember this", "prove it", "end the session".
 
 | | |
 |---|---|
-| 🧠 **Remembers across sessions and models** | Start a new chat tomorrow, or switch from Claude to another model, and it picks up exactly where you left off. |
-| 📌 **Keeps your instructions through compaction** | Your standing orders are carried into every summary, checked afterwards, and restored if anything was dropped. |
-| 🧾 **Shows proof, not promises** | "Tests pass" means a saved evidence file, not the agent's word. |
-| 📏 **Stays small by itself** | Size limits are enforced by code, so the memory can't bloat or rot quietly. |
-| 🗣️ **Plain English** | "start the session", "where are we?", "end the session". No commands to learn. |
+| 🧠 **Remembers across sessions and models** | Start a new chat tomorrow, or switch models, and it picks up exactly where you left off. |
+| 📌 **Keeps your instructions** | Standing orders survive compaction, and Loop checks that they did. |
+| 🧾 **Proof, not promises** | "Done" means evidence, not the agent's word. |
+| 📏 **Can't bloat or rot quietly** | Budgets, freshness checks and a quiz catch it early. |
+| 🔬 **Built on research** | Every feature traces to the Government of Alberta's [Velocity White Papers](https://thevelocitywhitepapers.com) or peer-reviewed work from ICLR, ICML and NeurIPS. |
+
+<p align="center"><b>Install takes two minutes. Full details below.</b> ↓</p>
 
 ---
 

@@ -1321,7 +1321,7 @@ def run_checks(root: Path) -> tuple[list[str], list[str], dict]:
         pct = lambda h: (h["score"] / h["max"]) if h.get("max") else 0
         best = max(pct(h) for h in hist)
         if pct(hist[-1]) < best - 0.15:
-            warnings.append(f"Memory quiz score dropped to {hist[-1]['score']}/{hist[-1]['max']} (best was {best:.0%}). Memory may be rotting")
+            warnings.append(f"Memory quiz score dropped to {hist[-1]['score']:g}/{hist[-1]['max']} (best was {best:.0%}). Memory may be rotting")
 
     # Freshness: warm files that haven't moved while the code kept changing.
     for fname, f in (state.get("freshness") or {}).items():
@@ -1682,7 +1682,7 @@ def brief(root: Path) -> str:
     lines.append(f"Last proof: {ev['id']} {ev['result']} ({ev['date']})" if ev else "Last proof: none yet (run `loop verify`).")
     if hist:
         best = max(h["score"] for h in hist)
-        lines.append(f"Memory quiz: {hist[-1]['score']}/{hist[-1]['max']} last time (best {best}).")
+        lines.append(f"Memory quiz: {hist[-1]['score']:g}/{hist[-1]['max']} last time (best {best:g}).")
     lines.append("Health: " + ("OK" if not errors else f"{len(errors)} problem(s)") +
                  (f", {len(warnings)} warning(s)" if warnings else "") + " (details: `loop check`).")
     return "\n".join(lines)
@@ -1790,7 +1790,7 @@ def cmd_status(root: Path, args) -> int:
         ("last verify", f"{ev['id']} {green(ev['result']) if ev['result'] == 'PASS' else red(ev['result'])}  {dim(ev['date'])}" if ev else dim("none yet (loop verify)")),
         ("audits", f"{len(open_audits(root))} open finding(s)"),
         ("inbox", f"{len(open_notes(root))} open note(s)"),
-        ("memory quiz", f"{hist[-1]['score']}/{hist[-1]['max']} last, best {max(h['score'] for h in hist)}" if hist else dim("not run yet (loop eval)")),
+        ("memory quiz", f"{hist[-1]['score']:g}/{hist[-1]['max']} last, best {max(h['score'] for h in hist):g}" if hist else dim("not run yet (loop eval)")),
     ]))
     print()
     s = compute_stats(root)
@@ -2296,7 +2296,7 @@ def cmd_stats(root: Path, args) -> int:
         print("    Phrases used     " + ", ".join(f"{k} {v}" for k, v in s["phrases"].items()))
     if s["eval"]:
         h = s["eval"][-1]
-        print(f"    Memory quiz      {h['score']}/{h['max']} last time, {len(s['eval'])} run(s) total")
+        print(f"    Memory quiz      {h['score']:g}/{h['max']} last time, {len(s['eval'])} run(s) total")
     usage = state.get("usage") or {}
     best = sorted(((k, int(v.get("h", 0)) - int(v.get("x", 0))) for k, v in usage.items()), key=lambda t: -t[1])[:5]
     best = [b for b in best if b[1] > 0]

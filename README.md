@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="Loop Engineering v4: persistent, tiered context for AI coding agents" width="100%">
+  <img src="assets/hero.svg" alt="Loop Engineering v5: persistent, self-maintaining memory for AI coding agents" width="100%">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-818cf8?style=flat-square"></a>
-  <img alt="Version 4.0" src="https://img.shields.io/badge/version-4.0-38bdf8?style=flat-square">
+  <img alt="Version 5.0" src="https://img.shields.io/badge/version-5.0-38bdf8?style=flat-square">
   <a href="https://github.com/rehaan299/Loop_Engineering/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/rehaan299/Loop_Engineering/ci.yml?branch=main&style=flat-square&label=tests"></a>
   <img alt="Agent Skills standard" src="https://img.shields.io/badge/Agent%20Skills-compatible-e879f9?style=flat-square">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-f97316?style=flat-square">
@@ -12,27 +12,50 @@
 </p>
 
 <p align="center">
-  <b>Your agent reads the codebase properly once.</b><br>
-  Every session after that boots from one small file and pulls the rest by ID.<br>
-  Same project, any model, any tool, three weeks later: it picks up exactly where it left off.
+  <b>Your agent reads the codebase properly once, then never forgets it.</b><br>
+  Every session boots from one small file. Instructions survive compaction.<br>
+  Every claim comes with evidence. And a quiz proves the memory still works.
 </p>
 
 <p align="center">
+  <a href="#just-talk-to-it">Just talk to it</a> ·
   <a href="#install">Install</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#whats-new-in-v4">What's new in v4</a> ·
+  <a href="#whats-new-in-v5">What's new in v5</a> ·
   <a href="#the-cli">CLI</a> ·
-  <a href="#why-tiered-context">Why tiered</a> ·
-  <a href="#upgrading-from-v3">Upgrade from v3</a>
+  <a href="RESEARCH.md">The research behind it</a>
 </p>
+
+---
+
+## Just talk to it
+
+You don't need to learn any commands. Say these in plain words, in any order, and the agent does the rest.
+
+| Say this | What happens |
+|---|---|
+| **"install loop engineering"** | The agent asks you five short questions, reads the whole codebase once, and writes its memory into `docs/loop/`. |
+| **"start the session"** | It loads its memory, checks what changed since last time, and tells you where things stand and what to do first. Add your goal if you like: *"start the session, today I want to fix the login bug."* |
+| **"where are we?"** | A plain-English summary: the mission, what's in progress, what's next, what's blocked, what's waiting on you. |
+| **"what's next?"** | The one task to start with, and what comes after. |
+| **"save progress"** | Saves everything mid-session. Safe to clear the chat afterwards. |
+| **"remember this: ..."** | Files it as a rule, a corrected fact, or a decision, so every future session knows it. |
+| **"never do that again"** | Records what went wrong and a standing order that stops it happening again. |
+| **"forget that"** | Retires something that's no longer true. Nothing is ever silently deleted. |
+| **"prove it"** | Runs your tests and checks and saves the result as evidence. |
+| **"get a second opinion"** | Packages the work for a *different* AI model to review. |
+| **"test your memory"** | A fresh agent answers a quiz using only the memory files. You get a score. |
+| **"end the session"** | Runs the tests, updates every memory file, and won't let the session end until it's saved properly. |
+
+That's the whole interface. Behind each phrase is a `loop` command, listed [below](#the-cli), if you ever want it.
 
 ---
 
 ## Install
 
-Pick the line for the tool you use. Each one takes under a minute.
+Pick the line for the tool you use. Each takes under a minute.
 
-### Claude Code (recommended: commands plus automatic boot)
+### Claude Code (recommended: phrases, hooks and automatic boot)
 
 ```text
 /plugin install loop-engineering --marketplace rehaan299/loop_engineering
@@ -45,15 +68,15 @@ On Claude Code versions before 2.1.275, use the two-step form:
 /plugin install loop-engineering@loop-engineering
 ```
 
-You get `/loop-engineering:install`, `:boot`, `:checkpoint`, `:close`, `:status`, and `:migrate`, plus a SessionStart hook that loads `BOOT.md` automatically on startup, after `/clear`, and after every compaction. The whole plugin costs about 250 tokens of always-on context.
+Then open your project and say **"install loop engineering"**.
 
-### Codex, Cursor, Copilot, Gemini CLI, and 40+ other agents
+### Codex, Cursor, Copilot, Gemini CLI and 40+ other agents
 
 ```bash
 npx skills add rehaan299/Loop_Engineering
 ```
 
-Installs the `loop-engineering` skill through the open [Agent Skills](https://agentskills.io) standard. Your agent loads it on demand when you say "install Loop Engineering," "start the session," or "close the session."
+Installs the `loop-engineering` skill through the open [Agent Skills](https://agentskills.io) standard. The same plain phrases work: your agent loads the skill when it hears them.
 
 ### The `loop` CLI (any terminal)
 
@@ -61,41 +84,52 @@ Installs the `loop-engineering` skill through the open [Agent Skills](https://ag
 curl -fsSL https://raw.githubusercontent.com/rehaan299/Loop_Engineering/main/install.sh | bash
 ```
 
-Installs a single-file, zero-dependency Python CLI as `loop` and, if you run it inside a git repository, scaffolds `docs/loop/` for that project. Add flags with `bash -s -- --local` (keep the docs out of git) or `--claude` (create a `CLAUDE.md`).
+Installs a single-file, zero-dependency Python CLI as `loop` and, inside a git repository, sets up `docs/loop/`. Add `bash -s -- --local` to keep the memory out of git.
 
 ### Zero install
 
-Copy [`LOOP_ENGINEERING.md`](LOOP_ENGINEERING.md) into a chat with any agent inside your codebase. That file is the entire protocol; everything above just automates it.
+Paste [`LOOP_ENGINEERING.md`](LOOP_ENGINEERING.md) into a chat with any agent inside your codebase. That file is the entire protocol; everything above just automates it.
 
 ---
 
-## Sixty-second quickstart
+## A day with it
 
 ```text
-you:    install Loop Engineering          (or /loop-engineering:install)
-agent:  asks 4 questions, reads the codebase once, writes docs/loop/
+Monday
+you:    install loop engineering
+agent:  asks 5 questions (what's this for, constraints, who else works on it...),
+        reads the codebase once, writes docs/loop/, runs the tests, saves E-001
 
-        ... build things ...
+you:    remember this: we're on Postgres 16, never suggest MySQL
+agent:  Filed as X-001. It's at the top of every session from now on.
 
-you:    close the session
-agent:  runs the tests, rewrites the docs, distills BOOT.md, stamps the git anchor
+you:    end the session
+agent:  tests pass (E-002), memory updated, BOOT.md 5,912/8,000. Here's what we did...
 
-        ... next day, new chat, maybe a different model ...
+Thursday, new chat, maybe a different model
+you:    start the session, I want to add password reset
+agent:  ACME-API: SESSION 2. Two commits landed since Monday (a teammate's hotfix
+        in auth/). START HERE was T-014, rate limiting; password reset is T-019.
+        Want me to do T-019 first? Q-003 is still waiting on you.
 
-agent:  SESSION 2 boot report: state, drift since last close, START HERE, blockers. Ready?
+you:    where are we?
+agent:  (eight plain lines: mission, now, next, blocked, waiting on you, last proof)
 ```
-
-With the Claude Code plugin, the boot happens by itself. Everywhere else, say `start the session`.
 
 ---
 
 ## The problem
 
-Every new agent session starts with zero context. The agent doesn't know what got built last session, why the small architectural decisions were made, or which config has to be set before another one or the whole thing silently fails.
+Every new agent session starts with no memory. It doesn't know what shipped last time, why the small architectural decisions were made, or which config must be set before another one or everything silently fails. Mid-session, when the conversation gets long, the tool compacts it into a summary, and that summary drops things. Usually instructions.
 
-To get that back, it either re-reads the codebase, which costs ten to thirty minutes and a serious chunk of token budget every session, or it skips that and works off assumptions. The second path is the dangerous one: it fixes the first thing it sees without understanding the system underneath and breaks something else.
+This isn't a hunch. The Government of Alberta runs agent crews on real legacy systems and measured it in its [Velocity White Papers](https://thevelocitywhitepapers.com):
 
-The obvious fix, stuffing everything into one giant instructions file, makes it worse. Research on repository context files found that bloated, always-loaded context *lowers* agent success rates and raises cost (details [below](#why-tiered-context)). The answer is not more context. It is the right context, at the right time.
+- About **half of all tokens** went to reminding agents what to do.
+- One crew compacted **2,594 times in 30 days**, and the most repeated failure was **an order lost after a compaction**.
+- On one project, **96% of 267 billion tokens** were re-reads of context that was already stored.
+- Their memory structure scored 19.5/20 on day one, then **rotted**: 10 KB file caps grew to 279 KB, and a fix came undone in 36 hours because it "lived in a session" instead of a file or a check.
+
+Stuffing everything into one giant instructions file makes it worse: research shows bloated context files *lower* agent success and raise cost. The answer isn't more memory. It's the right memory, kept honest by code.
 
 ---
 
@@ -103,41 +137,35 @@ The obvious fix, stuffing everything into one giant instructions file, makes it 
 
 ```mermaid
 flowchart LR
-    A["Session 1<br/><b>Install</b><br/>read the codebase once"] --> B["docs/loop/<br/>compiled context"]
-    B --> C["Every session<br/><b>Boot</b><br/>load BOOT.md only<br/>+ git drift check"]
-    C --> D["<b>Work</b><br/>pull sections by ID<br/>verify with tests<br/>record D-### / TRAP-###"]
-    D --> E["<b>Close</b><br/>rewrite docs<br/>distill BOOT.md<br/>stamp git anchor"]
+    A["<b>Install</b><br/>read the codebase once"] --> B["docs/loop/<br/>small, indexed memory"]
+    B --> C["<b>Start the session</b><br/>load BOOT.md only<br/>+ what changed in git"]
+    C --> D["<b>Work</b><br/>pull detail by ID<br/>add memory as you go<br/>prove with evidence"]
+    D --> E["<b>End the session</b><br/>update memory<br/>rebuild BOOT.md<br/>stamp + check"]
     E --> C
-    D -. "checkpoint<br/>before /clear or compaction" .-> C
+    D -. "compaction:<br/>orders carried through,<br/>then checked" .-> C
 ```
 
-**Install, once.** The agent explores the repo properly: manifests, config, entry points, the full schema, the interface surface, the two or three flows that define the system, the load-bearing modules, and the traps. It verifies the project runs. Then it compiles everything into `docs/loop/`.
+**Read once.** On install the agent reads the repo properly (manifests, entry points, the full schema, the API surface, the two or three flows that define the system, the traps) and runs the tests.
 
-**Boot, every session.** The agent loads one file, `BOOT.md`, capped at 8,000 characters (about 2,000 tokens). It checks git for drift since the last closeout, so commits made outside the loop, by a teammate or a hotfix, never go unnoticed. Then it reports and waits.
+**Boot small.** Every session loads one file, `BOOT.md`, capped at 8,000 characters (about 2,000 tokens). It's laid out the same way every time: the mission, facts that beat training, standing orders, what's happening now, what happened last time, where to start, what's blocked, what's waiting on you.
 
-**Work, pulling by ID.** Need one table's schema, the reason behind a design choice, or the steps of a flow? The agent searches `docs/loop/` for the ID or heading and reads only that section.
+**Pull by ID.** Everything else lives in indexed files. `D-014` is a decision, `TRAP-007` a landmine, `F-02` a flow, `T-031` a task. One search finds it; nothing gets re-read.
 
-**Close, every session.** The agent runs the tests and records the evidence, rewrites the docs, regenerates `BOOT.md` last, stamps the current commit as the git anchor, and lints everything with `loop check`.
+**Keep it honest in code.** The agent never rewrites memory wholesale. It adds small items (`loop add`), and a script rebuilds the lists in `BOOT.md` within budget, ranked by what actually helped. Checks catch rot: files over budget, files that stopped moving while the code changed, fixed bugs with nothing to stop them coming back, claims without evidence, a falling quiz score.
 
-### Three tiers
+### What it remembers
 
-| Tier | File | Loaded |
+| ID | What it is | Example |
 |---|---|---|
-| 🔴 **Hot** | `BOOT.md` | Every session, automatically. Hard cap 8,000 chars. |
-| 🟡 **Warm** | `progress.md` · `codebase-map.md` · `next-steps.md` | The sections the current task touches. |
-| 🔵 **Cold** | `decisions.md` · `traps.md` · `system-design.md` · `how-it-works.md` | Only by ID or keyword search. |
-
-### Stable IDs
-
-| ID | Means | Lives in |
-|---|---|---|
-| `D-014` | Decision, with context, rejected options, consequences, reversibility | `decisions.md` |
-| `T-031` | Task, with status, effort, dependencies, done-when | `next-steps.md` |
-| `TRAP-007` | Landmine, with symptom, cause, how to avoid it, exact location | `traps.md` |
-| `F-02` | Core flow, traced file by file from entry point to terminus | `codebase-map.md` |
-| `Q-003` | Open question, with what it blocks | `progress.md` |
-
-IDs are defined once and referenced everywhere. A reference resolves with one search, never a re-read, and `loop check` catches any reference to an ID that doesn't exist.
+| `O-003` | **Standing order**: survives every compaction | "Run the tests before every commit" |
+| `X-001` | **Override**: a fact that beats training | "Privacy law is POPA and ATIA. Never: FOIP" |
+| `D-014` | Decision, with context and what was rejected | "Use Postgres advisory locks for job claims" |
+| `TRAP-007` | Landmine, with what prevents it now | "Login 500s when Redis is down. Prevented by: test_redis_down" |
+| `T-031` / `T-031.2` | Task and subtask | "Add rate limiting" |
+| `Q-004` | Question for you, ranked by what it blocks | "Which payment provider?" |
+| `E-012` | Evidence: a saved test run | "142 passed, git 9f3c2ab" |
+| `A-005` | Finding from a second-opinion review | "Handler swallows errors. FIXED, E-013" |
+| `G-007` | Memory quiz question | "Which trap bites first in billing?" |
 
 <p align="center">
   <img src="assets/status.svg" alt="loop status dashboard" width="760">
@@ -145,23 +173,28 @@ IDs are defined once and referenced everywhere. A reference resolves with one se
 
 ---
 
-## What's new in v4
+## What's new in v5
 
-| | v3 | v4 |
+v4 gave agents a small, indexed memory. v5 makes that memory **maintain itself and prove it works**.
+
+| | v4 | v5 |
 |---|---|---|
-| **Session start** | Read all seven docs | Read `BOOT.md` only, pull the rest by ID |
-| **Context budget** | Unbounded | `BOOT.md` capped at 8,000 chars, enforced by `loop check` |
-| **Cross-references** | Decisions only (`D001`) | `D-` `T-` `TRAP-` `F-` `Q-` IDs, linted for dangling and duplicate references |
-| **Traps** | A section at the bottom of `progress.md` | Their own file, with headlines surfaced in `BOOT.md` |
-| **Drift detection** | None | Git anchor at every closeout; boot reports commits made outside the loop |
-| **Verification** | "What works" list | Closeout runs the tests and records commands with observed results |
-| **Mid-session save** | None | `checkpoint`, so `/clear` and compaction lose nothing |
-| **Compaction** | Lossy summary | Plugin re-injects `BOOT.md` after every compaction |
-| **Team tools** | Paste `prompt.md` every time | Managed `AGENTS.md` block, so Codex, Cursor, Copilot, and Gemini find the loop on their own |
-| **Install** | Copy and paste | Claude Code plugin, Agent Skill, one-line CLI installer, or paste |
-| **Tooling** | None | `loop` CLI: `init`, `status`, `boot`, `check`, `next`, `stamp`, `migrate` |
-| **Safety** | "Never write secrets" | `loop check` scans for leaked keys, tokens, and credentialed URLs |
-| **Subagents** | Not mentioned | Install delegates broad reading to read-only subagents where available |
+| **How you talk to it** | Slash commands, a few phrases | Plain phrases for everything: "where are we?", "remember this", "prove it", "end the session" |
+| **Instructions after compaction** | BOOT.md reloaded | Orders carried *into* the summary, then **checked**: any that were dropped are named and restored |
+| **Facts that changed** | Nothing special | **Overrides** (`X-`) always load first, so old training doesn't win |
+| **Writing memory** | Agent rewrites files at closeout | Small additions with `loop add`; BOOT.md's lists built by `loop compile`, ranked by usefulness, trimmed to budget |
+| **Budgets** | BOOT.md only | Every hot and warm file, enforced by code |
+| **Stale memory** | Stale map paths | Plus: files that stopped moving while code changed, duplicates, unused items (`loop prune`) |
+| **Fixed bugs** | Marked FIXED | Must say what **prevents** them coming back, or the check fails |
+| **"It works"** | A line the agent wrote | **Evidence files** written by `loop verify`, which the agent can't hand-edit |
+| **Review** | Self-review | `loop audit`: a packet for a **different model**, findings tracked until fixed or refuted with evidence |
+| **Is the memory any good?** | Unknown | **`loop eval`**: a fresh agent takes a quiz from the memory alone; the score is tracked over time |
+| **Ending a session** | Advisory | The Stop hook keeps the session open until it's saved and checks are clean |
+| **Teams** | Shared files | Inbox for notes from other agents, lanes for who writes what, commit trailers linking code to memory |
+| **Across projects** | Nothing | Lessons you can carry from one project to the next |
+| **Boot** | Static snapshot | Profiles (technical or strategic) and live probes you approve once |
+
+Every one of these traces back to a measured failure or a published result. [RESEARCH.md](RESEARCH.md) lists each feature and its source.
 
 ---
 
@@ -169,74 +202,101 @@ IDs are defined once and referenced everywhere. A reference resolves with one se
 
 ```text
 docs/loop/
-├── BOOT.md            HOT   orientation in seconds: state, START HERE, trap and decision headlines
-├── progress.md        WARM  full schema, interface surface, env vars, verified state with evidence
-├── codebase-map.md    WARM  annotated tree, modules, F-## flows, change-impact index, dead zones
-├── next-steps.md      WARM  one START HERE, T-### queue, blockers, parked work
-├── decisions.md       COLD  append-only D-### log: nobody re-litigates a settled choice
-├── traps.md           COLD  append-only TRAP-### log: every landmine, recorded once
-├── system-design.md   COLD  vision, phases, position marker, session history
-├── how-it-works.md    COLD  plain English for you and your manager
-├── PROTOCOL.md        REF   the rules, so any agent can run a closeout
-└── loop.json                session number, last closeout, agent, git anchor, budget
+├── BOOT.md            HOT   the wake-up file: mission, overrides, orders, now, next, blocked, ask
+├── progress.md        WARM  schema, API, env vars, what's verified (with evidence)
+├── codebase-map.md    WARM  annotated tree, modules, F-## flows, change-impact index
+├── next-steps.md      WARM  START HERE, the T-### queue, blockers
+├── orders.md          COLD  O-### standing orders
+├── overrides.md       COLD  X-### facts that beat training
+├── decisions.md       COLD  D-### append-only: nobody re-argues a settled choice
+├── traps.md           COLD  TRAP-### append-only, each with what prevents it
+├── audits.md          COLD  A-### second-opinion findings
+├── eval.md            COLD  G-### the memory quiz
+├── chronicle.md       COLD  one dated line per event
+├── system-design.md   COLD  vision, phases, session history
+├── how-it-works.md    COLD  plain English, for you and your manager
+├── inbox/                   notes from other agents: open, ack, resolved
+├── evidence/                E-### test runs, written only by `loop verify`
+├── PROTOCOL.md              the rules
+├── loop.json                session, git anchor, budgets, verify commands
+└── .runtime/                what the hooks measured (git-ignored)
 ```
-
-A 500,000-line repository compresses to a few thousand lines of context docs, and a session needs only the first 8,000 characters of them to start.
 
 ---
 
 ## The CLI
 
-Single file, Python 3.9+, standard library only. Installed by `install.sh` as `loop`, or run from the skill at `skills/loop-engineering/scripts/loop.py`.
+Single file, Python 3.9+, standard library only. Installed as `loop`, or run from `skills/loop-engineering/scripts/loop.py`.
+
+**Everyday**
 
 | Command | Does |
 |---|---|
-| `loop init [--local] [--claude]` | Scaffold `docs/loop/`, `loop.json`, `PROTOCOL.md`, and the `AGENTS.md` / `CLAUDE.md` integration. Never overwrites. |
-| `loop status` | Dashboard: session, last closeout, drift, budget bar, tiers, START HERE, health |
-| `loop boot` | Print `BOOT.md` plus a drift report, to paste or pipe into any agent |
-| `loop check [--strict]` | Lint: missing files, boot budget, dangling or duplicate IDs, leaked secrets, map paths that no longer exist |
-| `loop next D\|T\|TRAP\|F\|Q` | Next free ID for a prefix |
-| `loop stamp [--agent NAME]` | Record a closeout: session number, timestamp, agent, git anchor |
-| `loop migrate` | Scaffold the upgrade of a v3 install |
+| `loop init` | Set up `docs/loop/` and the `AGENTS.md` block. Never overwrites. |
+| `loop where` | "Where are we?" in plain English |
+| `loop next` | "What's next?" (`loop next D` prints the next free ID) |
+| `loop status` | The full dashboard |
+| `loop boot [--profile technical]` | The boot packet an agent starts from |
+| `loop check [--strict]` | Budgets, wake contract, IDs, secrets, rot, evidence, quiz decay |
 
-Run `loop check` in CI or a pre-commit hook if you commit `docs/loop/`.
+**Memory**
+
+| Command | Does |
+|---|---|
+| `loop add O "Run tests before commit"` | Add one item (`D` `T` `TRAP` `F` `Q` `O` `X` `A` `G`), `--field Key=Value`, `--parent T-012` |
+| `loop retire TRAP-004 --prevented-by "test_x"` | Retire without deleting (`--by D-020` to supersede) |
+| `loop used TRAP-004+ D-012- O-001` | Record what helped (+) or misled (-) this session |
+| `loop prune` | Suggest items that stopped earning their place. Changes nothing. |
+| `loop compile` | Rebuild BOOT.md's automatic lists within budget |
+| `loop stamp --agent NAME` | Record a closeout (`--mission-approved`, `--reviewed`) |
+
+**Proof**
+
+| Command | Does |
+|---|---|
+| `loop verify` | Run the checks in `loop.json` and save `evidence/E-###.md` |
+| `loop audit packet` / `import` / `resolve` / `list --by-mode` | Second-opinion review by another model |
+| `loop eval packet` / `grade` / `history` | The memory quiz |
+| `loop task add` / `set` / `list` | `tasks.json`: only status changes, "done" needs evidence |
+| `loop note add` / `ack` / `resolve` / `list` | The inbox |
+| `loop heat` | Files that changed most since the last close, and whether the map covers them |
+| `loop stats` | What the hooks measured: loads, compactions, orders kept, proof runs |
+
+**Over time**
+
+| Command | Does |
+|---|---|
+| `loop chronicle "text"` | One dated line in the story |
+| `loop promote TRAP-007` / `loop lessons [words]` / `loop lessons pull L-003` | Carry lessons between projects |
+| `loop trust` | Approve this project's boot probes |
+| `loop migrate` | Upgrade from v3 or v4 |
 
 ---
 
 ## Claude Code plugin
 
-| Command | Does |
+**Slash commands**, for people who like them: `/loop-engineering:start`, `:end`, `:save`, `:where`, `:next`, `:remember`, `:verify`, `:audit`, `:quiz`, `:install`, `:status`, `:migrate`. The v4 names `:boot`, `:close` and `:checkpoint` still work.
+
+**Six hooks**, which do the work you'd otherwise have to remember:
+
+| When | What the hook does |
 |---|---|
-| `/loop-engineering:install` | First-session install, using the Explore subagent for the deep read |
-| `/loop-engineering:boot` | Boot report with drift check (automatic via the hook; use it after manual edits) |
-| `/loop-engineering:checkpoint` | Mid-session save; safe to `/clear` or compact afterwards |
-| `/loop-engineering:close` | Full closeout: tests, docs, `BOOT.md`, stamp, lint |
-| `/loop-engineering:status` | Dashboard and lint results |
-| `/loop-engineering:migrate` | Upgrade a v3 install |
+| Session starts, `/clear`, compaction, resume | Loads the compiled BOOT.md, what changed in git, and any probes you've approved |
+| You send a message | Recognises the plain phrases and hands the agent live answers for "where are we?" and "what's next?" |
+| Before compaction | Tells the summariser to copy every order, override and the current task word for word |
+| After compaction | Checks the summary it actually wrote. Anything dropped is logged and restored on wake-up |
+| The agent tries to stop | If you said "end the session" and it isn't saved, it keeps going (once per turn) |
+| The agent edits a file | Blocks hand edits to evidence and the hooks' own logs; enforces lanes on teams |
 
-Plain language works too: "start the session," "checkpoint," "close the session."
-
-The SessionStart hook runs `python3`. On Windows without a `python3` command, use the CLI or the skill instead.
-
----
-
-## Why tiered context
-
-Three findings shaped v4:
-
-1. **Bloated context files hurt.** Gloaguen et al. ([arXiv:2602.11988](https://arxiv.org/abs/2602.11988), February 2026) tested repository context files across several coding agents and found they tended to *reduce* task success while raising inference cost by over 20%, because agents dutifully followed instructions the task didn't need. Their recommendation: describe only minimal requirements.
-2. **A small, relevant index helps.** Vercel's January 2026 evaluation found a compressed 8 KB docs index in `AGENTS.md` reached a 100% pass rate where an on-demand skill reached 79%, partly because the agent never had to decide to look something up.
-3. **Every model degrades as input grows.** Chroma's [Context Rot](https://research.trychroma.com/context-rot) study found all 18 frontier models it tested lost accuracy as context length increased, with distracting content hurting most.
-
-Loop Engineering applies all three: a small hot file that is always relevant, detail kept out of context until a task needs it, and stable IDs so pulling that detail costs one search.
+The hooks run `python3`. On Windows without a `python3` command, use the CLI or the skill.
 
 ---
 
 ## Works with
 
-| Tool | Best install | Auto-boot |
+| Tool | Best install | Memory loads by itself |
 |---|---|---|
-| Claude Code | Plugin | ✅ SessionStart hook, including after compaction |
+| Claude Code | Plugin | ✅ hooks at start, after `/clear`, after compaction |
 | Codex CLI | Agent Skill + `AGENTS.md` block | Reads `AGENTS.md` |
 | Cursor | Agent Skill + `AGENTS.md` block | Reads `AGENTS.md` |
 | GitHub Copilot | Agent Skill + `AGENTS.md` block | Reads `AGENTS.md` |
@@ -245,33 +305,41 @@ Loop Engineering applies all three: a small hot file that is always relevant, de
 
 ---
 
-## Upgrading from v3
+## Upgrading
 
-```bash
-loop migrate
-```
+**From v4:** run `loop migrate`, then say **"migrate loop engineering"**. The script adds the new files and reshapes `BOOT.md` without deleting anything you wrote. The agent then sits down with you for the Mission, your standing orders and overrides, the verify commands, and a first quiz to set a baseline.
 
-Then tell your agent `migrate Loop Engineering to v4` (or run `/loop-engineering:migrate`). It moves traps into `traps.md`, keeps your decision numbers, assigns task and flow IDs, writes `loop.json`, and distills `BOOT.md`. Your existing docs stay; nothing is deleted without your confirmation.
+**From v3:** same two steps. It goes straight to v5.
 
 ---
 
 ## FAQ
 
-**Should I commit `docs/loop/`?** On a team, yes: every teammate's agent then shares the same context, decisions, and traps. Solo, it's your call; `loop init --local` keeps it out of git.
+**Do I need to remember any of the commands?** No. The phrases at the top are enough. The commands are there for agents, scripts and CI.
 
-**Does this replace `AGENTS.md` or `CLAUDE.md`?** No. Those stay short and hold your team's standing rules. Loop Engineering adds a five-line block pointing agents at `BOOT.md`, and keeps the project's evolving state out of the always-loaded file.
+**Should I commit `docs/loop/`?** On a team, yes: every teammate's agent shares the same memory, and the evidence travels with the code. Solo, it's your call; `loop init --local` keeps it out of git. The hooks' logs in `.runtime/` are always ignored.
 
-**What does it cost?** The install session is deliberately expensive. After that, a boot costs at most about 2,000 tokens, and the plugin adds about 250 tokens of always-on context.
+**Does this replace `AGENTS.md` or `CLAUDE.md`?** No. Those stay short and hold your team's rules. Loop adds a short block pointing agents at `BOOT.md` and keeps the project's changing state out of the always-loaded file.
 
-**Monorepos?** Run `loop init` at the repository root for one shared loop, or `loop --root packages/api init` for a loop per package.
+**What does it cost?** The install session is deliberately expensive, once. After that, a boot is at most about 2,000 tokens. `loop stats` shows what it actually spent.
 
-**Is the hard rule against placeholders still there?** Yes. No `// TODO`, no `// ... rest of the code`, no partial files. Every file the agent writes runs as written.
+**Can the agent cheat the checks?** It can't edit evidence or the hooks' logs (the PreToolUse hook blocks it), it can't change a task's title or done-condition in `tasks.json`, and it shouldn't take its own memory quiz. Usage counts it reports only rank suggestions; you decide what gets retired.
+
+**Isn't this a lot of gates?** Each one is cheap, deterministic and tied to a failure someone recorded. Strict mode is off by default. If a gate never fires, remove it.
+
+**Monorepos?** One loop at the root, or `loop --root packages/api init` for one per package.
+
+---
+
+## The research behind it
+
+v5 is built on two kinds of evidence: field reports from the Government of Alberta's [Velocity White Papers](https://thevelocitywhitepapers.com) (MIT-licensed, [GovAlta on GitHub](https://github.com/GovAlta)), and peer-reviewed research: [ACE](https://arxiv.org/abs/2510.04618) (ICLR 2026), [AMA-Bench](https://arxiv.org/abs/2602.22769) (ICML 2026), [MAST](https://arxiv.org/abs/2503.13657) (NeurIPS 2025), and the ETH Zurich study of [context files](https://arxiv.org/abs/2602.11988). [RESEARCH.md](RESEARCH.md) maps every feature to its source. Citing a source isn't a claim of endorsement by its authors.
 
 ---
 
 ## Contributing
 
-Built to fix my own problem, shared because other people hit the same wall. Issues and PRs are welcome, especially reports of where an agent got lost after booting: those are doc-design bugs.
+Built to fix my own problem, shared because other people hit the same wall. Issues and PRs are welcome, especially reports of where an agent got lost after booting: those are memory-design bugs.
 
 ```bash
 python3 -m unittest discover -s tests -v      # run the test suite

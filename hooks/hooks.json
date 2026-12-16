@@ -1,15 +1,102 @@
 {
-  "description": "Loop Engineering: load docs/loop/BOOT.md into context at startup, after /clear, and after compaction",
+  "description": "Loop Engineering v5: load memory at session start and after compaction, carry standing orders through compaction and check they survived, understand plain phrases like 'start the session', hold an unfinished closeout open, and protect evidence files.",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|clear|compact",
+        "matcher": "startup|clear|compact|resume",
         "hooks": [
           {
             "type": "command",
             "command": "python3",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/skills/loop-engineering/scripts/loop.py", "hook", "session-start"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/skills/loop-engineering/scripts/loop.py",
+              "hook",
+              "session-start"
+            ],
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/skills/loop-engineering/scripts/loop.py",
+              "hook",
+              "prompt"
+            ],
             "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "manual|auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/skills/loop-engineering/scripts/loop.py",
+              "hook",
+              "pre-compact"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "matcher": "manual|auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/skills/loop-engineering/scripts/loop.py",
+              "hook",
+              "post-compact"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/skills/loop-engineering/scripts/loop.py",
+              "hook",
+              "stop"
+            ],
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/skills/loop-engineering/scripts/loop.py",
+              "hook",
+              "pre-tool"
+            ],
+            "timeout": 10
           }
         ]
       }

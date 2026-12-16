@@ -33,6 +33,12 @@ jobs:
       - name: Installer smoke test
         run: |
           mkdir -p "$RUNNER_TEMP/proj" && cd "$RUNNER_TEMP/proj" && git init -q
-          LOOP_HOME="$RUNNER_TEMP/lh" LOOP_BIN="$RUNNER_TEMP/lb" bash "$GITHUB_WORKSPACE/install.sh" --local
+          LOOP_REF="${{ github.event.pull_request.head.sha || github.sha }}" LOOP_HOME="$RUNNER_TEMP/lh" LOOP_BIN="$RUNNER_TEMP/lb" bash "$GITHUB_WORKSPACE/install.sh" --local
           "$RUNNER_TEMP/lb/loop" check
-          test -f docs/loop/BOOT.md && test -f AGENTS.md
+          "$RUNNER_TEMP/lb/loop" version | grep -q "loop 5"
+          test -f docs/loop/BOOT.md && test -f docs/loop/orders.md && test -f AGENTS.md
+      - name: Hooks answer a plain phrase
+        run: |
+          mkdir -p "$RUNNER_TEMP/hk" && cd "$RUNNER_TEMP/hk" && git init -q
+          python "$GITHUB_WORKSPACE/skills/loop-engineering/scripts/loop.py" init > /dev/null
+          echo '{"prompt":"where are we?"}' | python "$GITHUB_WORKSPACE/skills/loop-engineering/scripts/loop.py" hook prompt | python -m json.tool > /dev/null

@@ -43,7 +43,7 @@ ok()   { printf "  ${G}✔${R} %b\n" "$*"; }
 warn() { printf "  ${Y}▲${R} %b\n" "$*"; }
 
 printf "\n${C}   ╭─────────────────────────────────────────────╮${R}\n"
-printf   "${C}   │${R}   ${B}⟳  L O O P   E N G I N E E R I N G   v4${R}   ${C}│${R}\n"
+printf   "${C}   │${R}   ${B}⟳  L O O P   E N G I N E E R I N G   v5${R}   ${C}│${R}\n"
 printf   "${C}   ╰─────────────────────────────────────────────╯${R}\n\n"
 
 PY=""
@@ -101,6 +101,6 @@ if [ "$DO_INIT" = "1" ] && git rev-parse --show-toplevel >/dev/null 2>&1; then
   "$PY" "$LOOP_HOME/loop.py" init ${INIT_FLAGS[@]+"${INIT_FLAGS[@]}"}
 else
   echo
-  say "next: ${B}cd your-project && loop init${R}, then ask your agent to ${B}install Loop Engineering${R}"
+  say "next: ${B}cd your-project && loop init${R}, then tell your agent ${B}install loop engineering${R}"
 fi
 echo

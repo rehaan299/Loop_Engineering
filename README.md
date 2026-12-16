@@ -54,11 +54,14 @@ Version 5 adds the part that was missing everywhere else: **the memory looks aft
 
 Loop Engineering is a Claude Code plugin. Pick **one** of these three ways. All of them do the same thing.
 
-**Option 1: Terminal (one command)**
+**Option 1: Terminal**
 
 ```bash
-claude plugin install loop-engineering --marketplace rehaan299/Loop_Engineering
+claude plugin marketplace add rehaan299/Loop_Engineering
+claude plugin install loop-engineering@loop-engineering
 ```
+
+<sub>On recent Claude Code versions, this also works as one line: <code>claude plugin install loop-engineering --marketplace rehaan299/Loop_Engineering</code>. If it says "unknown option", use the two lines above.</sub>
 
 **Option 2: Inside Claude Code**, in the Claude desktop app's **Code** tab or the `claude` terminal app. Send these as **two separate messages**, because `/plugin` takes one line at a time:
 
@@ -91,7 +94,8 @@ If the update says the marketplace already exists or can't be found, remove it a
 
 ```bash
 claude plugin marketplace remove loop-engineering
-claude plugin install loop-engineering --marketplace rehaan299/Loop_Engineering
+claude plugin marketplace add rehaan299/Loop_Engineering
+claude plugin install loop-engineering@loop-engineering
 ```
 </details>
 
